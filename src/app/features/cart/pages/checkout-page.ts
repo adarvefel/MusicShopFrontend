@@ -2,17 +2,20 @@ import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/cor
 import { Router, RouterLink } from '@angular/router';
 import { errorMessage } from '../../../core/api/api-client';
 import { PricePipe } from '../../../shared/pipes/price.pipe';
+import { Spinner } from '../../../shared/ui/spinner';
 import { StateMessage } from '../../../shared/ui/state-message';
 import { OrdersService } from '../../orders/data-access/orders.service';
 import { CartService } from '../data-access/cart.service';
 
 @Component({
   selector: 'app-checkout-page',
-  imports: [RouterLink, PricePipe, StateMessage],
+  imports: [RouterLink, PricePipe, Spinner, StateMessage],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <h1 class="mb-6 text-2xl font-bold tracking-tight">Finalizar compra</h1>
-    @if (cart.isEmpty() || !cart.cart()) {
+    @if (cart.loading() && !cart.cart()) {
+      <app-spinner label="Cargando carrito…" />
+    } @else if (cart.isEmpty() || !cart.cart()) {
       <app-state-message title="No hay nada que comprar" message="Tu carrito está vacío.">
         <a routerLink="/" class="mt-5 inline-block rounded-lg bg-zinc-900 px-4 py-2 text-sm font-medium text-white">Ver catálogo</a>
       </app-state-message>

@@ -4,13 +4,14 @@ import { RouterLink } from '@angular/router';
 import { errorMessage } from '../../../core/api/api-client';
 import { PricePipe } from '../../../shared/pipes/price.pipe';
 import { Spinner } from '../../../shared/ui/spinner';
+import { Pagination } from '../../../shared/ui/pagination';
 import { StateMessage } from '../../../shared/ui/state-message';
 import { CatalogService } from '../../catalog/data-access/catalog.service';
 import { Product } from '../../catalog/models/catalog.models';
 
 @Component({
   selector: 'app-admin-products-page',
-  imports: [PricePipe, RouterLink, Spinner, StateMessage],
+  imports: [PricePipe, RouterLink, Pagination, Spinner, StateMessage],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <nav class="mb-4 flex gap-4 text-sm font-medium" aria-label="Administración">
@@ -42,12 +43,19 @@ import { Product } from '../../catalog/models/catalog.models';
           </tbody>
         </table>
       </div>
+      <app-pagination [page]="page()" [pageSize]="pageSize" [total]="products.value()?.total ?? 0" (pageChange)="page.set($event)" />
     }
   `,
 })
 export class AdminProductsPage {
   private readonly catalog = inject(CatalogService);
-  protected readonly products = rxResource({ stream: () => this.catalog.getProducts({ pageSize: 100 }) });
+  /** Backend max pageSize is 50. */
+  protected readonly pageSize = 50;
+  protected readonly page = signal(1);
+  protected readonly products = rxResource({
+    params: () => this.page(),
+    stream: ({ params }) => this.catalog.getProducts({ page: params, pageSize: this.pageSize }),
+  });
   protected readonly errorText = computed(() => errorMessage(this.products.error()));
   protected readonly actionError = signal('');
 

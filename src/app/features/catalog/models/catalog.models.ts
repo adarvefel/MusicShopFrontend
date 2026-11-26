@@ -7,6 +7,7 @@ export interface Category {
 export interface ProductImage {
   id: string | number;
   url: string;
+  storageKey?: string;
   position: number;
 }
 
@@ -17,6 +18,8 @@ export interface Product {
   price: number;
   finalPrice: number;
   discountPercent: number;
+  discountStartsAt?: string | null;
+  discountEndsAt?: string | null;
   stock: number;
   images: ProductImage[];
   /** Main image URL; may be empty (use placeholder). */

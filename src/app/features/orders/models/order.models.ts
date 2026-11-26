@@ -10,6 +10,8 @@ export interface OrderItem {
 
 export interface Order {
   id: string | number;
+  userId?: string | number;
+  shippingAddress?: string | null;
   status: OrderStatus;
   subtotal: number;
   discountTotal: number;

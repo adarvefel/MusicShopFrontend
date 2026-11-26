@@ -5,6 +5,9 @@ import { catchError, switchMap, throwError } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { AuthService } from './auth.service';
 
+/** Endpoints that must not carry the Bearer nor trigger refresh-retry. /auth/me is NOT here. */
+const PUBLIC_AUTH = /\/auth\/(login|register|refresh|logout)(\?|$)/;
+
 const withToken = (req: HttpRequest<unknown>, token: string | null) =>
   token ? req.clone({ setHeaders: { Authorization: `Bearer ${token}` } }) : req;
 
@@ -17,7 +20,7 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
 
   const auth = inject(AuthService);
   const router = inject(Router);
-  const isAuthCall = req.url.includes('/auth/');
+  const isAuthCall = PUBLIC_AUTH.test(req.url);
 
   return next(withToken(req, isAuthCall ? null : auth.token())).pipe(
     catchError((err: unknown) => {

@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, computed, effect, inject, signal } from '@angular/core';
 import { rxResource, toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 import { map } from 'rxjs';
@@ -40,14 +40,14 @@ const input = 'w-full rounded-lg border border-zinc-300 bg-white px-3 py-2.5';
       <div class="flex flex-col gap-3 sm:flex-row">
         <div class="flex-1">
           <label for="q" class="sr-only">Buscar productos</label>
-          <input id="q" type="search" [value]="draft().search" (input)="patch({ search: $any($event.target).value })" placeholder="Buscar guitarras, vinilos…" [class]="inputCls + ' focus:border-amber-500'" />
+          <input id="q" type="search" [value]="draft().search" (input)="onText('search', $event)" placeholder="Buscar guitarras, vinilos…" [class]="inputCls + ' focus:border-amber-500'" />
         </div>
         <button type="submit" class="rounded-lg bg-amber-500 px-5 py-2.5 font-medium text-white hover:bg-amber-600">Buscar</button>
       </div>
       <div class="grid grid-cols-2 items-end gap-3 md:grid-cols-5">
         <div class="col-span-2 md:col-span-1">
           <label for="cat" class="mb-1 block text-xs font-medium text-zinc-600">Categoría</label>
-          <select id="cat" (change)="patch({ category: $any($event.target).value }); apply()" [class]="inputCls">
+          <select id="cat" (change)="onSelect('category', $event)" [class]="inputCls">
             <option value="" [selected]="draft().category === ''">Todas</option>
             @for (c of categories.value() ?? []; track c.id) {
               <option [value]="c.slug" [selected]="c.slug === draft().category">{{ c.name }}</option>
@@ -56,15 +56,15 @@ const input = 'w-full rounded-lg border border-zinc-300 bg-white px-3 py-2.5';
         </div>
         <div>
           <label for="min" class="mb-1 block text-xs font-medium text-zinc-600">Precio mín.</label>
-          <input id="min" type="number" min="0" inputmode="decimal" [value]="draft().minPrice" (input)="patch({ minPrice: $any($event.target).value })" [class]="inputCls" />
+          <input id="min" type="number" min="0" inputmode="decimal" [value]="draft().minPrice" (input)="onText('minPrice', $event)" [class]="inputCls" />
         </div>
         <div>
           <label for="max" class="mb-1 block text-xs font-medium text-zinc-600">Precio máx.</label>
-          <input id="max" type="number" min="0" inputmode="decimal" [value]="draft().maxPrice" (input)="patch({ maxPrice: $any($event.target).value })" [class]="inputCls" />
+          <input id="max" type="number" min="0" inputmode="decimal" [value]="draft().maxPrice" (input)="onText('maxPrice', $event)" [class]="inputCls" />
         </div>
         <div>
           <label for="sort" class="mb-1 block text-xs font-medium text-zinc-600">Ordenar</label>
-          <select id="sort" (change)="patch({ sort: $any($event.target).value }); apply()" [class]="inputCls">
+          <select id="sort" (change)="onSelect('sort', $event)" [class]="inputCls">
             <option value="" [selected]="draft().sort === ''">Relevancia</option>
             <option value="price_asc" [selected]="draft().sort === 'price_asc'">Precio: menor a mayor</option>
             <option value="price_desc" [selected]="draft().sort === 'price_desc'">Precio: mayor a menor</option>
@@ -73,7 +73,7 @@ const input = 'w-full rounded-lg border border-zinc-300 bg-white px-3 py-2.5';
           </select>
         </div>
         <label class="flex items-center gap-2 py-2.5 text-sm font-medium">
-          <input type="checkbox" [checked]="draft().onSale" (change)="patch({ onSale: $any($event.target).checked }); apply()" class="size-4 accent-amber-500" />
+          <input type="checkbox" [checked]="draft().onSale" (change)="onSale($event)" class="size-4 accent-amber-500" />
           Solo ofertas
         </label>
       </div>
@@ -133,6 +133,17 @@ export class CatalogPage {
   protected readonly addedMessage = signal('');
   protected readonly cartError = signal('');
 
+  private messageTimer?: ReturnType<typeof setTimeout>;
+
+  constructor() {
+    // Keep the form in sync with the URL (back/forward) and drop stale messages.
+    effect(() => {
+      this.draft.set(this.params());
+      this.addedMessage.set('');
+    });
+    inject(DestroyRef).onDestroy(() => clearTimeout(this.messageTimer));
+  }
+
   protected readonly categories = rxResource({ stream: () => this.catalog.getCategories() });
   protected readonly products = rxResource({
     params: () => this.params(),
@@ -150,7 +161,18 @@ export class CatalogPage {
   });
   protected readonly errorText = computed(() => errorMessage(this.products.error()));
 
-  protected patch(p: Partial<Filters>): void {
+  protected onText(key: 'search' | 'minPrice' | 'maxPrice', e: Event): void {
+    this.patch({ [key]: (e.target as HTMLInputElement).value });
+  }
+  protected onSelect(key: 'category' | 'sort', e: Event): void {
+    this.patch({ [key]: (e.target as HTMLSelectElement).value } as Partial<Filters>);
+    this.apply();
+  }
+  protected onSale(e: Event): void {
+    this.patch({ onSale: (e.target as HTMLInputElement).checked });
+    this.apply();
+  }
+  private patch(p: Partial<Filters>): void {
     this.draft.update((d) => ({ ...d, ...p }));
   }
   protected apply(): void {
@@ -167,7 +189,11 @@ export class CatalogPage {
   protected addToCart(p: Product): void {
     this.cartError.set('');
     this.cart.add(p.id).subscribe({
-      next: () => this.addedMessage.set(`${p.name} añadido al carrito.`),
+      next: () => {
+        this.addedMessage.set(`${p.name} añadido al carrito.`);
+        clearTimeout(this.messageTimer);
+        this.messageTimer = setTimeout(() => this.addedMessage.set(''), 4000);
+      },
       error: (e: unknown) => this.cartError.set(errorMessage(e, 'No se pudo añadir al carrito.')),
     });
   }

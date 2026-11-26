@@ -46,6 +46,18 @@ describe('authInterceptor + AuthService', () => {
     req.flush({});
   });
 
+  it('sends Bearer on /auth/me and retries it after a refresh', () => {
+    login();
+    auth.me().subscribe();
+    const first = ctrl.expectOne(`${API}/auth/me`);
+    expect(first.request.headers.get('Authorization')).toBe('Bearer T1');
+    first.flush({}, { status: 401, statusText: 'Unauthorized' });
+    ctrl.expectOne(`${API}/auth/refresh`).flush({ accessToken: 'T2' });
+    const retry = ctrl.expectOne(`${API}/auth/me`);
+    expect(retry.request.headers.get('Authorization')).toBe('Bearer T2');
+    retry.flush({ id: 1, name: 'A', email: 'a@b.c', role: 'ADMIN' });
+  });
+
   it('refreshes once for concurrent 401s and retries both', () => {
     login();
     const results: unknown[] = [];

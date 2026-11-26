@@ -11,6 +11,8 @@ export interface User {
 export interface AuthResponse {
   user: User;
   accessToken: string;
+  /** Also in body for non-browser clients; the browser uses the cookie. */
+  refreshToken?: string;
 }
 
 export interface LoginRequest {
