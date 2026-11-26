@@ -48,7 +48,7 @@ import { CatalogService } from '../data-access/catalog.service';
             </p>
             <div class="flex flex-wrap items-center gap-3">
               <label for="qty" class="sr-only">Cantidad</label>
-              <input id="qty" type="number" min="1" [max]="p.stock" [value]="qty()" (input)="setQty($any($event.target).value, p.stock)" class="w-20 rounded-lg border border-zinc-300 px-3 py-2.5" />
+              <input id="qty" type="number" min="1" [max]="p.stock" [value]="qty()" (input)="onQty($event, p.stock)" class="w-20 rounded-lg border border-zinc-300 px-3 py-2.5" />
               <button type="button" (click)="add()" [disabled]="adding()" class="rounded-lg bg-amber-500 px-6 py-2.5 font-medium text-white hover:bg-amber-600 disabled:opacity-60">Añadir al carrito</button>
             </div>
           } @else {
@@ -82,6 +82,10 @@ export class ProductDetailPage {
     stream: ({ params }) => this.catalog.getProduct(params),
   });
   protected readonly errorText = computed(() => errorMessage(this.product.error()));
+
+  protected onQty(e: Event, max: number): void {
+    this.setQty((e.target as HTMLInputElement).value, max);
+  }
 
   protected setQty(raw: string, max: number): void {
     this.qty.set(Math.min(max, Math.max(1, Math.floor(Number(raw)) || 1)));

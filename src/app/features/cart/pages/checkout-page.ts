@@ -36,7 +36,7 @@ import { CartService } from '../data-access/cart.service';
         </dl>
 
         <label for="addr" class="mt-5 mb-1 block text-sm font-medium">Dirección de envío (opcional)</label>
-        <textarea id="addr" rows="3" [value]="address()" (input)="address.set($any($event.target).value)" class="w-full rounded-lg border border-zinc-300 px-3 py-2"></textarea>
+        <textarea id="addr" rows="3" [value]="address()" (input)="onAddress($event)" class="w-full rounded-lg border border-zinc-300 px-3 py-2"></textarea>
 
         @if (error()) {
           <p role="alert" class="mt-4 rounded-lg bg-red-50 px-4 py-2 text-sm text-red-800">{{ error() }}</p>
@@ -56,6 +56,10 @@ export class CheckoutPage {
   protected readonly address = signal('');
   protected readonly submitting = signal(false);
   protected readonly error = signal('');
+
+  protected onAddress(e: Event): void {
+    this.address.set((e.target as HTMLTextAreaElement).value);
+  }
 
   protected confirm(): void {
     if (this.submitting()) return;

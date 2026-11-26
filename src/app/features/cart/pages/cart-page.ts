@@ -65,7 +65,7 @@ import { Cart } from '../models/cart.models';
               </p>
             } @else {
               <div class="flex gap-2">
-                <input id="coupon" type="text" [value]="code()" (input)="code.set($any($event.target).value)" autocomplete="off" class="min-w-0 flex-1 rounded-lg border border-zinc-300 px-3 py-2 uppercase" aria-describedby="coupon-msg" />
+                <input id="coupon" type="text" [value]="code()" (input)="onCode($event)" autocomplete="off" class="min-w-0 flex-1 rounded-lg border border-zinc-300 px-3 py-2 uppercase" aria-describedby="coupon-msg" />
                 <button type="submit" [disabled]="busy() || !code().trim()" class="rounded-lg border border-zinc-300 px-3 py-2 text-sm font-medium hover:bg-zinc-100 disabled:opacity-40">Aplicar</button>
               </div>
             }
@@ -94,6 +94,10 @@ export class CartPage {
   protected readonly error = signal('');
   protected readonly code = signal('');
   protected readonly couponError = signal('');
+
+  protected onCode(e: Event): void {
+    this.code.set((e.target as HTMLInputElement).value);
+  }
 
   protected discount(unit: number, final: number): number {
     return unit > 0 && final < unit ? Math.round((1 - final / unit) * 100) : 0;

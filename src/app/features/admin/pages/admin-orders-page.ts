@@ -39,7 +39,7 @@ import { ORDER_STATUS_META, Order, OrderStatus } from '../../orders/models/order
                 <td class="p-3">{{ o.total | price }}</td>
                 <td class="p-3">
                   <label [for]="'st-' + o.id" class="sr-only">Estado del pedido {{ o.id }}</label>
-                  <select [id]="'st-' + o.id" (change)="setStatus(o, $any($event.target).value)" class="rounded-lg border border-zinc-300 px-2 py-1">
+                  <select [id]="'st-' + o.id" (change)="onStatusChange(o, $event)" class="rounded-lg border border-zinc-300 px-2 py-1">
                     @for (s of statuses; track s) { <option [value]="s" [selected]="s === o.status">{{ meta[s].label }}</option> }
                   </select>
                 </td>
@@ -59,7 +59,11 @@ export class AdminOrdersPage {
   protected readonly statuses = Object.keys(ORDER_STATUS_META) as OrderStatus[];
   protected readonly meta = ORDER_STATUS_META;
 
-  protected setStatus(o: Order, status: OrderStatus): void {
+  protected onStatusChange(o: Order, e: Event): void {
+    this.setStatus(o, (e.target as HTMLSelectElement).value as OrderStatus);
+  }
+
+  private setStatus(o: Order, status: OrderStatus): void {
     this.actionError.set('');
     this.service.adminSetStatus(o.id, status).subscribe({
       next: () => this.orders.reload(),
