@@ -20,6 +20,7 @@ export class CatalogService {
     return this.api.delete<void>(`/products/${encodeURIComponent(String(id))}`);
   }
 
+  /** El navegador revalida con ETag (el backend responde 304 si no cambió), así que nunca hay datos viejos. */
   getCategories(): Observable<Category[]> {
     return this.api.get<Category[]>('/categories');
   }

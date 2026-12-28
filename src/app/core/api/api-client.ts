@@ -1,3 +1,4 @@
+import { lang, t } from '../i18n/i18n';
 import { HttpClient, HttpErrorResponse, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
@@ -42,11 +43,12 @@ export class ApiClient {
 }
 
 /** Extracts a human-readable message from any thrown value. */
-export function errorMessage(err: unknown, fallback = 'Ha ocurrido un error inesperado.'): string {
+export function errorMessage(err: unknown, fallback = t('Ha ocurrido un error inesperado.', 'Something unexpected went wrong.')): string {
   if (err instanceof HttpErrorResponse) {
-    if (err.status === 0) return 'No se pudo conectar con el servidor. Inténtalo de nuevo.';
+    if (err.status === 0) return t('No se pudo conectar con el servidor. Inténtalo de nuevo.', 'Couldn’t reach the server. Please try again.');
     const body = err.error as Partial<ApiErrorBody> | null;
-    return body?.error?.message ?? fallback;
+    // El backend responde en español: en inglés se usa el texto de la pantalla.
+    return lang() === 'es' ? (body?.error?.message ?? fallback) : fallback;
   }
   return err instanceof Error ? err.message : fallback;
 }

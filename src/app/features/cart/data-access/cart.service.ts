@@ -1,9 +1,10 @@
+import { t } from '../../../core/i18n/i18n';
 import { Injectable, computed, effect, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { EMPTY, Observable, catchError, finalize, switchMap, tap, throwError } from 'rxjs';
 import { ApiClient } from '../../../core/api/api-client';
 import { AuthService } from '../../../core/auth/auth.service';
-import { Cart, CouponInfo } from '../models/cart.models';
+import { Cart } from '../models/cart.models';
 
 /**
  * The cart lives on the server (/cart). Signals only cache the last server state;
@@ -61,13 +62,11 @@ export class CartService {
     return this.mutate(this.api.delete<Cart>('/cart'));
   }
 
-  /** Validates the code first (GET /coupons/validate), then applies it. */
+  /** Applies the coupon via POST /cart/coupon (the server validates it). */
   applyCoupon(code: string): Observable<Cart> {
     const trimmed = code.trim();
-    if (!trimmed) return throwError(() => new Error('Introduce un código de cupón.'));
-    return this.api.get<CouponInfo>('/coupons/validate', { code: trimmed }).pipe(
-      switchMap(() => this.mutate(this.api.post<Cart>('/cart/coupon', { code: trimmed }))),
-    );
+    if (!trimmed) return throwError(() => new Error(t('Introduce un código de cupón.', 'Enter a coupon code.')));
+    return this.mutate(this.api.post<Cart>('/cart/coupon', { code: trimmed }));
   }
 
   removeCoupon(): Observable<Cart> {

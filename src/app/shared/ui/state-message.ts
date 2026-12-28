@@ -8,14 +8,14 @@ import { ChangeDetectionStrategy, Component, input, output } from '@angular/core
     <div
       [attr.role]="kind() === 'error' ? 'alert' : 'status'"
       class="mx-auto my-8 max-w-md rounded-2xl border p-8 text-center"
-      [class]="kind() === 'error' ? 'border-red-200 bg-red-50' : 'border-zinc-200 bg-white'"
+      [class]="kind() === 'error' ? 'border-red-900 bg-red-950' : 'border-zinc-700 bg-zinc-900'"
     >
-      <h2 class="text-lg font-semibold" [class]="kind() === 'error' ? 'text-red-800' : 'text-zinc-900'">{{ title() }}</h2>
+      <h2 class="text-lg font-semibold" [class]="kind() === 'error' ? 'text-red-200' : 'text-zinc-100'">{{ title() }}</h2>
       @if (message()) {
-        <p class="mt-2 text-sm" [class]="kind() === 'error' ? 'text-red-700' : 'text-zinc-600'">{{ message() }}</p>
+        <p class="mt-2 text-sm" [class]="kind() === 'error' ? 'text-red-300' : 'text-zinc-300'">{{ message() }}</p>
       }
       @if (actionLabel()) {
-        <button type="button" (click)="action.emit()" class="mt-5 rounded-lg bg-zinc-900 px-4 py-2 text-sm font-medium text-white hover:bg-zinc-700">{{ actionLabel() }}</button>
+        <button type="button" (click)="action.emit()" class="mt-5 rounded-lg bg-accent px-4 py-2 text-sm font-medium text-black hover:bg-accent-hover">{{ actionLabel() }}</button>
       }
       <ng-content />
     </div>

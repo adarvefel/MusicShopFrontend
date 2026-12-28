@@ -1,3 +1,201 @@
-/* You can add global styles to this file, and also import other style files */
-
 @import 'tailwindcss';
+
+@theme {
+  --font-display: 'Outfit', 'Inter', system-ui, sans-serif;
+  --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --color-bg: #0a0a0a;
+  --color-surface: var(--color-zinc-900);
+  --color-surface-2: var(--color-zinc-800);
+  --color-line: var(--color-zinc-700);
+  --color-fg: var(--color-zinc-100);
+  --color-muted: var(--color-zinc-400);
+  --color-accent: #1db954;
+  --color-accent-hover: #1ed760;
+  --color-accent-fg: #000000;
+
+  --breakpoint-3xl: 120rem;
+  --breakpoint-4xl: 160rem;
+}
+
+/* Contenedor fluido: gutter fluido + safe-area; crece en monitores grandes */
+:root {
+  --gutter: clamp(1rem, 4vw, 3rem);
+  --container-max: 80rem;
+  --space-section: clamp(3rem, 2rem + 4vw, 6rem);
+}
+@media (min-width: 96rem) { :root { --container-max: 100rem; } }
+@media (min-width: 120rem) { :root { --container-max: 106rem; } }
+@media (min-width: 160rem) { :root { --container-max: 110rem; } }
+
+.page-container {
+  width: min(
+    100% - 2 * max(var(--gutter), env(safe-area-inset-left), env(safe-area-inset-right)),
+    var(--container-max)
+  );
+  margin-inline: auto;
+}
+.prose-measure { max-width: 65ch; }
+
+html, body { max-width: 100%; overflow-x: clip; }
+@layer base {
+  img, svg, video, canvas { max-width: 100%; }
+}
+/* 16px minimo en movil: evita zoom de iOS al enfocar */
+@media (max-width: 767.98px) {
+  input, select, textarea { font-size: 16px; }
+}
+
+@layer base {
+  :root {
+    color-scheme: dark;
+  }
+
+  html {
+    background-color: var(--color-bg);
+  }
+
+  body {
+    background-color: var(--color-bg);
+    color: var(--color-fg);
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  h1,
+  h2,
+  .font-display {
+    font-family: var(--font-display);
+    font-weight: 700;
+  }
+
+  h1 {
+    font-size: clamp(2.25rem, 1.5rem + 3.5vw, 4rem);
+    line-height: 1;
+    letter-spacing: -0.035em;
+    font-weight: 800;
+  }
+
+  h2 {
+    font-size: clamp(1.5rem, 1.2rem + 1vw, 2rem);
+    line-height: 1.15;
+    letter-spacing: -0.025em;
+  }
+
+  /* Etiquetas en mayúsculas */
+  .label,
+  label {
+    letter-spacing: 0.08em;
+  }
+  .label {
+    text-transform: uppercase;
+    font-size: 0.75rem;
+    line-height: 1rem;
+  }
+
+  input,
+  select,
+  textarea {
+    background-color: var(--color-zinc-900);
+    color: var(--color-zinc-100);
+    border-color: var(--color-zinc-700);
+  }
+  input::placeholder,
+  textarea::placeholder {
+    color: var(--color-zinc-400);
+  }
+  option {
+    background-color: var(--color-zinc-900);
+    color: var(--color-zinc-100);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-accent-hover);
+    outline-offset: 2px;
+  }
+
+  button:disabled,
+  [aria-disabled='true'] {
+    cursor: not-allowed;
+  }
+
+  table {
+    color: var(--color-zinc-100);
+  }
+  th {
+    color: var(--color-zinc-400);
+  }
+}
+
+@layer utilities {
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.price,
+[data-price] {
+  font-variant-numeric: tabular-nums;
+}
+html { accent-color: var(--color-accent); }
+
+/* ---- Auth screens (transform/opacity only) ---- */
+:root { --ease-out: cubic-bezier(0.23, 1, 0.32, 1); }
+@keyframes auth-rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes auth-msg { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes auth-shake { 0%, 100% { transform: translateX(0); } 20% { transform: translateX(-8px); } 40% { transform: translateX(7px); } 60% { transform: translateX(-5px); } 80% { transform: translateX(3px); } }
+@keyframes auth-pop { from { opacity: 0; transform: scale(0.6); } to { opacity: 1; transform: scale(1); } }
+@keyframes auth-spin { to { transform: rotate(360deg); } }
+
+.auth-stagger > * { opacity: 0; animation: auth-rise 450ms var(--ease-out) forwards; animation-delay: calc(var(--i, 0) * 60ms); }
+.auth-msg { animation: auth-msg 220ms var(--ease-out) both; }
+.auth-shake { animation: auth-shake 300ms ease-in-out; }
+.auth-pop { animation: auth-pop 400ms var(--ease-out) both; }
+.auth-spin { animation: auth-spin 700ms linear infinite; }
+
+.auth-field { position: relative; }
+.auth-field input { width: 100%; border-radius: 0.5rem; border: 1px solid var(--color-zinc-600); background: var(--color-zinc-900); color: var(--color-zinc-100); padding: 1.35rem 2.75rem 0.5rem 0.75rem; outline: none; }
+.auth-field input:focus { border-color: var(--color-accent); }
+.auth-field input:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+.auth-field input[aria-invalid='true'] { border-color: #f87171; }
+.auth-field label { position: absolute; left: 0.75rem; top: 0.95rem; transform-origin: left top; color: var(--color-zinc-300); pointer-events: none; transition: transform 200ms var(--ease-out); }
+.auth-field input:focus ~ label, .auth-field input:not(:placeholder-shown) ~ label { transform: translateY(-0.6rem) scale(0.78); }
+.auth-field input:focus ~ label { color: var(--color-accent); }
+.auth-field .auth-line { position: absolute; left: 0.5rem; right: 0.5rem; bottom: 0; height: 2px; background: var(--color-accent); transform: scaleX(0); transform-origin: left; transition: transform 300ms var(--ease-out); pointer-events: none; }
+.auth-field:focus-within .auth-line { transform: scaleX(1); }
+.auth-seg { transform-origin: left; transform: scaleX(0); transition: transform 300ms var(--ease-out); }
+.auth-seg.on { transform: scaleX(1); }
+.auth-btn { position: relative; overflow: hidden; isolation: isolate; transition: transform 150ms var(--ease-out); }
+.auth-btn-bg { position: absolute; inset: 0; z-index: -2; border-radius: inherit; background: var(--color-accent); transform-origin: center; transition: transform 500ms cubic-bezier(0.77, 0, 0.175, 1), opacity 300ms var(--ease-out) 150ms; }
+.auth-btn::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(105deg, transparent 30%, rgba(255, 255, 255, 0.45) 50%, transparent 70%); transform: translateX(-120%); pointer-events: none; }
+.auth-btn-label { transition: opacity 200ms var(--ease-out); }
+.auth-btn-ok .auth-btn-bg { transform: scaleX(0.13); opacity: 0; }
+.auth-btn-ok .auth-btn-label { opacity: 0; }
+.auth-btn-ok::after { display: none; }
+.auth-btn-dot { position: absolute; left: 50%; top: 50%; width: 3rem; height: 3rem; margin: -1.5rem 0 0 -1.5rem; z-index: -1; border-radius: 9999px; background: var(--color-accent); color: #000; display: grid; place-items: center; font-weight: 700; opacity: 0; transform: scale(0.5); transition: transform 450ms cubic-bezier(0.23, 1, 0.32, 1) 250ms, opacity 250ms var(--ease-out) 250ms; }
+.auth-btn-ok .auth-btn-dot { opacity: 1; transform: scale(1); z-index: 1; }
+.auth-btn:active:not(:disabled) { transform: scale(0.97); }
+@media (hover: hover) and (pointer: fine) {
+  .auth-btn:hover:not(:disabled) .auth-btn-bg { background: var(--color-accent-hover); }
+  .auth-btn:hover:not(:disabled)::after { transform: translateX(120%); transition: transform 700ms cubic-bezier(0.23, 1, 0.32, 1); }
+  .auth-toggle:hover { color: var(--color-accent); }
+}
+@media (prefers-reduced-motion: reduce) {
+    .auth-stagger > * { animation: auth-fade 300ms linear forwards; animation-delay: 0s; transform: none; }
+  .auth-msg, .auth-pop { animation: auth-fade 300ms linear both; }
+  .auth-shake { animation: none; }
+  .auth-field label, .auth-field .auth-line, .auth-seg, .auth-btn, .auth-btn-label { transition: none; }
+  .auth-btn-ok .auth-btn-bg { transform: none; transition: opacity 300ms linear; }
+  .auth-btn-dot { transition: opacity 300ms linear; transform: none; }
+  .auth-btn:hover:not(:disabled)::after { transition: none; transform: translateX(-120%); }
+  .auth-btn:active:not(:disabled) { transform: none; }
+}
+@keyframes auth-fade { from { opacity: 0; } to { opacity: 1; } }

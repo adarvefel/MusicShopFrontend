@@ -1,0 +1,11 @@
+# Frontend de MusicShop. Se publica en el 4200 para conservar el mismo origen que en desarrollo
+# (CORS del backend y Redirect URI de Spotify: http://127.0.0.1:4200/spotify/callback).
+# El backend corre aparte (musicShop-backend, puerto 3000): el front lo busca en <mismo host>:3000.
+services:
+  web:
+    build: .
+    image: musicshop-frontend:latest
+    container_name: musicshop-frontend
+    ports:
+      - "4200:80"
+    restart: unless-stopped

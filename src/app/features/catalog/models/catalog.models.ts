@@ -2,6 +2,11 @@ export interface Category {
   id: string | number;
   name: string;
   slug: string;
+  /** Dibujo y color elegidos por el admin; vacíos = se deciden por el slug. */
+  icon?: string;
+  color?: string;
+  /** Foto de fondo de la tarjeta en el inicio; vacía = se adivina por el nombre/slug. */
+  photoUrl?: string;
 }
 
 export interface ProductImage {
@@ -25,6 +30,9 @@ export interface Product {
   /** Main image URL; may be empty (use placeholder). */
   imageUrl: string;
   category: Category;
+  /** ISO. Las expone el backend desde que Product tiene createdAt/updatedAt. */
+  createdAt?: string;
+  updatedAt?: string;
 }
 
 export interface Paginated<T> {

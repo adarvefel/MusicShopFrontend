@@ -1,3 +1,4 @@
+import { t } from '../../../core/i18n/i18n';
 import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
@@ -13,23 +14,24 @@ import { Order } from '../models/order.models';
   imports: [OrderSummary, RouterLink, Spinner, StateMessage],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <a routerLink="/orders" class="mb-4 inline-block text-sm text-zinc-600 hover:underline">← Mis pedidos</a>
+    <a routerLink="/orders" class="mb-4 inline-block text-sm text-zinc-300 hover:underline">{{ t('← Mis pedidos', '← My orders') }}</a>
     @if (created()) {
-      <p role="status" class="mb-4 rounded-lg bg-emerald-50 px-4 py-2 text-sm text-emerald-800">¡Pedido realizado con éxito!</p>
+      <p role="status" class="mb-4 rounded-lg bg-emerald-950 px-4 py-2 text-sm text-emerald-300">{{ t('¡Pedido realizado! Está en estado «Pendiente de pago»: envía tu pedido por WhatsApp para pagarlo y la tienda lo confirmará.', 'Order placed! It is "Awaiting payment": send your order via WhatsApp to pay and the store will confirm it.') }}</p>
     }
     @if (actionError()) {
-      <p role="alert" class="mb-4 rounded-lg bg-red-50 px-4 py-2 text-sm text-red-800">{{ actionError() }}</p>
+      <p role="alert" class="mb-4 rounded-lg bg-red-950 px-4 py-2 text-sm text-red-200">{{ actionError() }}</p>
     }
     @if (order.isLoading()) {
-      <app-spinner label="Cargando pedido…" />
+      <app-spinner [label]="t('Cargando pedido…', 'Loading order…')" />
     } @else if (order.error()) {
-      <app-state-message kind="error" title="No pudimos cargar el pedido" [message]="errorText()" actionLabel="Reintentar" (action)="order.reload()" />
+      <app-state-message kind="error" [title]="t('No pudimos cargar el pedido', 'We couldn’t load the order')" [message]="errorText()" [actionLabel]="t('Reintentar', 'Retry')" (action)="order.reload()" />
     } @else if (order.value(); as o) {
       <div class="max-w-2xl"><app-order-summary [order]="o" [link]="false" [busy]="busy()" (cancel)="cancel($event)" /></div>
     }
   `,
 })
 export class OrderDetailPage {
+  protected readonly t = t;
   readonly id = input.required<string>();
   /** ?created=1, bound via withComponentInputBinding. */
   readonly created = input<string>();
@@ -49,7 +51,7 @@ export class OrderDetailPage {
         this.order.reload();
       },
       error: (e: unknown) => {
-        this.actionError.set(errorMessage(e, 'No se pudo cancelar el pedido.'));
+        this.actionError.set(errorMessage(e, t('No se pudo cancelar el pedido.', 'Couldn’t cancel the order.')));
         this.busy.set(false);
       },
     });

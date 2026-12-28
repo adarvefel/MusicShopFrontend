@@ -1,3 +1,4 @@
+import { t } from '../../core/i18n/i18n';
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { PricePipe } from '../pipes/price.pipe';
 
@@ -8,15 +9,16 @@ import { PricePipe } from '../pipes/price.pipe';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <span class="inline-flex flex-wrap items-baseline gap-x-2">
-      <span class="font-bold" [class]="size() === 'lg' ? 'text-3xl' : 'text-lg'">{{ finalPrice() | price }}</span>
+      <span class="font-bold tabular-nums text-accent" [class]="size() === 'lg' ? 'text-3xl' : 'text-lg'">{{ finalPrice() | price }}</span>
       @if (discounted()) {
-        <s class="text-sm text-zinc-500"><span class="sr-only">Precio original </span>{{ price() | price }}</s>
-        <span class="rounded-full bg-red-600 px-2 py-0.5 text-xs font-semibold text-white">-{{ discountPercent() }}%</span>
+        <s class="text-sm text-zinc-400"><span class="sr-only">{{ t('Precio original', 'Original price') }} </span>{{ price() | price }}</s>
+        <span class="rounded-full bg-accent px-2 py-0.5 text-xs font-semibold text-black">-{{ discountPercent() }}%</span>
       }
     </span>
   `,
 })
 export class PriceTag {
+  protected readonly t = t;
   readonly price = input.required<number>();
   readonly finalPrice = input.required<number>();
   readonly discountPercent = input(0);

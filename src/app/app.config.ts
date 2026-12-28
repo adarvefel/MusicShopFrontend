@@ -11,7 +11,9 @@ export const appConfig: ApplicationConfig = {
     provideBrowserGlobalErrorListeners(),
     provideRouter(routes, withComponentInputBinding(), withInMemoryScrolling({ scrollPositionRestoration: 'enabled' })),
     provideHttpClient(withInterceptors([authInterceptor])),
-    // Restore the session from the refresh cookie before guards run.
-    provideAppInitializer(() => inject(AuthService).init()),
+    // Restore the session in the background; guards wait on auth.ready().
+    provideAppInitializer(() => {
+      inject(AuthService).init();
+    }),
   ],
 };

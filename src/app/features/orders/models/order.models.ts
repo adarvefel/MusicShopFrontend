@@ -1,3 +1,4 @@
+import { t } from '../../../core/i18n/i18n';
 export type OrderStatus = 'PENDING' | 'PAID' | 'SHIPPED' | 'CANCELLED';
 
 export interface OrderItem {
@@ -22,8 +23,8 @@ export interface Order {
 }
 
 export const ORDER_STATUS_META: Record<OrderStatus, { label: string; cls: string }> = {
-  PENDING: { label: 'Pendiente', cls: 'bg-amber-100 text-amber-800' },
-  PAID: { label: 'Pagado', cls: 'bg-emerald-100 text-emerald-800' },
-  SHIPPED: { label: 'Enviado', cls: 'bg-sky-100 text-sky-800' },
-  CANCELLED: { label: 'Cancelado', cls: 'bg-zinc-200 text-zinc-700' },
+  PENDING: { get label() { return t('Pendiente de pago', 'Awaiting payment'); }, cls: 'bg-amber-950 text-amber-300' },
+  PAID: { get label() { return t('Pagado', 'Paid'); }, cls: 'bg-emerald-950 text-emerald-300' },
+  SHIPPED: { get label() { return t('Enviado', 'Shipped'); }, cls: 'bg-sky-950 text-sky-300' },
+  CANCELLED: { get label() { return t('Cancelado', 'Cancelled'); }, cls: 'bg-zinc-700 text-zinc-300' },
 };

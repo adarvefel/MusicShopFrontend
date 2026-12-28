@@ -54,9 +54,9 @@ export class AuthService {
     return this.api.get<User>('/auth/me').pipe(tap((u) => this._user.set(u)));
   }
 
-  /** Startup: try to restore the session from the refresh cookie. Never rejects. */
-  init(): Promise<void> {
-    return firstValueFrom(
+  /** Startup: restore the session from the refresh cookie without blocking first render. Never rejects; sets `ready`. */
+  init(): void {
+    void firstValueFrom(
       this.refresh().pipe(
         switchMap(() => this.me()),
         map(() => undefined),

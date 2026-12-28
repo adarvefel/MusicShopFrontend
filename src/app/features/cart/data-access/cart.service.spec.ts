@@ -38,9 +38,9 @@ describe('CartService (server cache)', () => {
     expect(svc.cart()?.total).toBe(180);
   });
 
-  it('validates the coupon before applying it', () => {
+  it('applies the coupon with a single POST', () => {
     svc.applyCoupon(' SAVE10 ').subscribe();
-    ctrl.expectOne((r) => r.url === `${API}/coupons/validate` && r.params.get('code') === 'SAVE10').flush({ code: 'SAVE10', type: 'PERCENT', value: 10 });
+    ctrl.expectNone(`${API}/coupons/validate`);
     const apply = ctrl.expectOne(`${API}/cart/coupon`);
     expect(apply.request.body).toEqual({ code: 'SAVE10' });
     apply.flush({ ...cart, couponCode: 'SAVE10' });
@@ -50,9 +50,8 @@ describe('CartService (server cache)', () => {
   it('does not apply an invalid coupon', () => {
     let err = false;
     svc.applyCoupon('BAD').subscribe({ error: () => (err = true) });
-    ctrl.expectOne((r) => r.url === `${API}/coupons/validate`).flush({ error: { code: 'COUPON_INVALID', message: 'x' } }, { status: 400, statusText: 'Bad Request' });
+    ctrl.expectOne(`${API}/cart/coupon`).flush({ error: { code: 'COUPON_INVALID', message: 'x' } }, { status: 400, statusText: 'Bad Request' });
     expect(err).toBe(true);
-    ctrl.expectNone(`${API}/cart/coupon`);
   });
 
   it('sends anonymous users to login instead of calling the API', () => {
